@@ -3,6 +3,10 @@ package location;
 // Classe Voiture : represente une voiture de l'agence
 public class Voiture {
 
+    // Les 3 categories possibles (static final : constante partagee par toute l'application)
+    // Utilisee par les listes deroulantes des fenetres
+    public static final String[] CATEGORIES = {"Économique", "Classique", "Luxe"};
+
     // Attributs prives (encapsulation)
     private String matricule;
     private String marque;
