@@ -1,7 +1,9 @@
+# Fichiers compiles (Eclipse les regenere)
+bin/
+
+# Fichiers IntelliJ IDEA
 .idea/
 *.iml
-out/
-bin/
-.classpath
-.project
-.settings/
+
+# Donnees de l'espace de travail Eclipse
+.metadata/
