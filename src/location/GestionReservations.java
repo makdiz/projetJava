@@ -7,18 +7,7 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
 
-// Classe GestionReservations : garde la liste des reservations
-// et l'enregistre dans le fichier texte "reservations.txt"
-//
-// Format d'une ligne (14 morceaux separes par ;) :
-// numero;nom;prenom;telephone;matricule;marque;categorie;nbPlaces;prixJour;duree;assurance;gps;conducteur;siegeBebe
-// exemple : 1;Ben Ali;Ahmed;22123456;103TU3333;Peugeot 208;Classique;5;100.0;6;true;true;false;false
-//
-// On enregistre une COPIE des informations de la voiture dans la reservation :
-// si plus tard la voiture est supprimee ou son prix change,
-// l'ancienne reservation garde la voiture et le prix du jour de la reservation.
 public class GestionReservations {
-
     private ArrayList<Reservation> reservations;
     private String nomFichier = "reservations.txt";
 
@@ -31,13 +20,11 @@ public class GestionReservations {
         return reservations;
     }
 
-    // Ajoute une reservation et enregistre le fichier
     public void ajouterReservation(Reservation r) {
         reservations.add(r);
         sauvegarder();
     }
 
-    // Numero de la prochaine reservation = plus grand numero + 1
     public int getProchainNumero() {
         int max = 0;
         for (int i = 0; i < reservations.size(); i++) {
@@ -47,8 +34,6 @@ public class GestionReservations {
         }
         return max + 1;
     }
-
-    // ---------- Fichier ----------
 
     private void sauvegarder() {
         try {
@@ -82,7 +67,6 @@ public class GestionReservations {
             while ((ligne = br.readLine()) != null) {
                 String[] t = ligne.split(";");
                 if (t.length == 14) {
-                    // On recree les objets dans l'ordre : Client, Voiture, puis Reservation
                     Client c = new Client(t[1], t[2], t[3]);
                     Voiture v = new Voiture(t[4], t[5], t[6],
                             Integer.parseInt(t[7]), Double.parseDouble(t[8]));

@@ -1,9 +1,4 @@
-# Fichiers compiles (Eclipse les regenere)
 bin/
-
-# Fichiers IntelliJ IDEA
 .idea/
 *.iml
-
-# Donnees de l'espace de travail Eclipse
 .metadata/

@@ -1,20 +1,14 @@
 package location;
 
-// Classe Voiture : represente une voiture de l'agence
 public class Voiture {
-
-    // Les 3 categories possibles (static final : constante partagee par toute l'application)
-    // Utilisee par les listes deroulantes des fenetres
     public static final String[] CATEGORIES = {"Économique", "Classique", "Luxe"};
 
-    // Attributs prives (encapsulation)
     private String matricule;
     private String marque;
-    private String categorie;   // "Économique", "Classique" ou "Luxe"
+    private String categorie;
     private int nbPlaces;
     private double prixJour;
 
-    // Constructeur
     public Voiture(String matricule, String marque, String categorie, int nbPlaces, double prixJour) {
         this.matricule = matricule;
         this.marque = marque;
@@ -23,7 +17,6 @@ public class Voiture {
         this.prixJour = prixJour;
     }
 
-    // Getters
     public String getMatricule() {
         return matricule;
     }
@@ -44,7 +37,6 @@ public class Voiture {
         return prixJour;
     }
 
-    // Setters (utilises pour modifier une voiture)
     public void setMarque(String marque) {
         this.marque = marque;
     }
@@ -61,8 +53,6 @@ public class Voiture {
         this.prixJour = prixJour;
     }
 
-    // Redefinition de toString() (polymorphisme)
-    // La liste deroulante (JComboBox) affiche ce texte pour chaque voiture
     public String toString() {
         return marque + " (" + matricule + ") - " + prixJour + " DT/jour";
     }

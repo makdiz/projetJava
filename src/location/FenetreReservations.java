@@ -15,15 +15,12 @@ import javax.swing.JTable;
 import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableModel;
 
-// Fenetre "Gestion des reservations" :
-// affiche toutes les reservations enregistrees dans un tableau (JTable)
 public class FenetreReservations extends JFrame implements ActionListener {
-
     private GestionReservations gestionReservations;
 
     private JTable tableau;
-    private DefaultTableModel modele;   // le "contenu" du tableau (les lignes)
-    private JLabel lblNombre;           // nombre de reservations
+    private DefaultTableModel modele;
+    private JLabel lblNombre;
 
     private JButton btnActualiser;
     private JButton btnFermer;
@@ -34,27 +31,24 @@ public class FenetreReservations extends JFrame implements ActionListener {
         setTitle("Gestion des réservations");
         setSize(800, 400);
         setLocationRelativeTo(null);
-        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE); // ferme seulement cette fenetre
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLayout(new BorderLayout(10, 10));
 
-        // Titre en haut
         JLabel titre = new JLabel("Liste des réservations", SwingConstants.CENTER);
         titre.setFont(new Font("Arial", Font.BOLD, 18));
         add(titre, BorderLayout.NORTH);
 
-        // Tableau au centre
         String[] colonnes = {"N°", "Client", "Téléphone", "Voiture", "Durée (jours)", "Montant à payer (DT)"};
-        modele = new DefaultTableModel(colonnes, 0);   // 0 = aucune ligne au debut
+        modele = new DefaultTableModel(colonnes, 0);
         tableau = new JTable(modele);
-        tableau.setDefaultEditor(Object.class, null);  // on ne peut pas modifier les cases directement
+        tableau.setDefaultEditor(Object.class, null);
         add(new JScrollPane(tableau), BorderLayout.CENTER);
 
-        // En bas : le nombre de reservations et les boutons
         lblNombre = new JLabel();
         btnActualiser = new JButton("Actualiser");
         btnFermer = new JButton("Fermer");
 
-        JPanel panelBas = new JPanel();   // FlowLayout par defaut : composants cote a cote
+        JPanel panelBas = new JPanel();
         panelBas.add(lblNombre);
         panelBas.add(btnActualiser);
         panelBas.add(btnFermer);
@@ -67,14 +61,13 @@ public class FenetreReservations extends JFrame implements ActionListener {
         setVisible(true);
     }
 
-    // Vide le tableau puis le remplit avec la liste des reservations
     private void remplirTableau() {
-        modele.setRowCount(0);   // supprimer toutes les lignes
+        modele.setRowCount(0);
         ArrayList<Reservation> reservations = gestionReservations.getReservations();
         for (int i = 0; i < reservations.size(); i++) {
             Reservation r = reservations.get(i);
             String client = r.getClient().getNom() + " " + r.getClient().getPrenom();
-            double montant = Math.round(r.calculerMontantAPayer() * 100) / 100.0;   // arrondi a 2 chiffres
+            double montant = Math.round(r.calculerMontantAPayer() * 100) / 100.0;
             Object[] ligne = {r.getNumero(), client, r.getClient().getTelephone(),
                     r.getVoiture().getMarque(), r.getDuree(), montant};
             modele.addRow(ligne);
@@ -84,10 +77,9 @@ public class FenetreReservations extends JFrame implements ActionListener {
 
     public void actionPerformed(ActionEvent e) {
         if (e.getSource() == btnActualiser) {
-            // utile si une nouvelle reservation a ete ajoutee pendant que cette fenetre etait ouverte
             remplirTableau();
         } else if (e.getSource() == btnFermer) {
-            dispose();   // fermer cette fenetre
+            dispose();
         }
     }
 }

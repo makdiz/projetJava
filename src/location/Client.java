@@ -1,8 +1,6 @@
 package location;
 
-// Classe Client : la personne qui fait la reservation
 public class Client {
-
     private String nom;
     private String prenom;
     private String telephone;

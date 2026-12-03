@@ -1,12 +1,6 @@
 package location;
 
-// Classe Reservation
-// Composition : une reservation CONTIENT un Client et une Voiture
 public class Reservation {
-
-    // Prix des services supplementaires (par jour)
-    // static : partage par toutes les reservations
-    // final  : constante, on ne peut pas la modifier
     public static final double PRIX_ASSURANCE = 20;
     public static final double PRIX_GPS = 10;
     public static final double PRIX_CONDUCTEUR = 15;
@@ -15,9 +9,8 @@ public class Reservation {
     private int numero;
     private Client client;
     private Voiture voiture;
-    private int duree;           // nombre de jours
+    private int duree;
 
-    // Services choisis (true = coche)
     private boolean assurance;
     private boolean gps;
     private boolean conducteur;
@@ -35,14 +28,10 @@ public class Reservation {
         this.siegeBebe = siegeBebe;
     }
 
-    // ---------- Calculs ----------
-
-    // Montant de base = prix de la voiture par jour x nombre de jours
     public double calculerMontantBase() {
         return voiture.getPrixJour() * duree;
     }
 
-    // Cout des services = somme des prix journaliers des services coches x nombre de jours
     public double calculerCoutServices() {
         double prixServicesParJour = 0;
         if (assurance) {
@@ -60,12 +49,10 @@ public class Reservation {
         return prixServicesParJour * duree;
     }
 
-    // Total (avant reduction) = montant de base + cout des services
     public double calculerTotal() {
         return calculerMontantBase() + calculerCoutServices();
     }
 
-    // Pourcentage de reduction selon la duree
     public int getPourcentageReduction() {
         if (duree <= 3) {
             return 0;
@@ -78,17 +65,13 @@ public class Reservation {
         }
     }
 
-    // Montant de la reduction = total x pourcentage / 100
     public double calculerMontantReduction() {
         return calculerTotal() * getPourcentageReduction() / 100;
     }
 
-    // Montant a payer = total - reduction
     public double calculerMontantAPayer() {
         return calculerTotal() - calculerMontantReduction();
     }
-
-    // ---------- Getters ----------
 
     public int getNumero() {
         return numero;

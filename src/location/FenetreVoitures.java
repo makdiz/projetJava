@@ -16,15 +16,11 @@ import javax.swing.JTable;
 import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableModel;
 
-// Fenetre "Gestion des voitures" :
-// affiche toutes les voitures dans un tableau (JTable)
-// et permet d'ajouter, modifier et supprimer une voiture
 public class FenetreVoitures extends JFrame implements ActionListener {
-
     private GestionVoitures gestionVoitures;
 
     private JTable tableau;
-    private DefaultTableModel modele;   // le "contenu" du tableau (les lignes)
+    private DefaultTableModel modele;
 
     private JButton btnAjouter;
     private JButton btnModifier;
@@ -37,28 +33,25 @@ public class FenetreVoitures extends JFrame implements ActionListener {
         setTitle("Gestion des voitures");
         setSize(700, 450);
         setLocationRelativeTo(null);
-        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE); // ferme seulement cette fenetre
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLayout(new BorderLayout(10, 10));
 
-        // Titre en haut
         JLabel titre = new JLabel("Liste des voitures", SwingConstants.CENTER);
         titre.setFont(new Font("Arial", Font.BOLD, 18));
         add(titre, BorderLayout.NORTH);
 
-        // Tableau au centre
         String[] colonnes = {"Matricule", "Marque", "Catégorie", "Nombre de places", "Prix par jour (DT)"};
-        modele = new DefaultTableModel(colonnes, 0);   // 0 = aucune ligne au debut
+        modele = new DefaultTableModel(colonnes, 0);
         tableau = new JTable(modele);
-        tableau.setDefaultEditor(Object.class, null);  // on ne peut pas modifier les cases directement
-        add(new JScrollPane(tableau), BorderLayout.CENTER); // JScrollPane : barre de defilement + entetes
+        tableau.setDefaultEditor(Object.class, null);
+        add(new JScrollPane(tableau), BorderLayout.CENTER);
 
-        // Boutons en bas
         btnAjouter = new JButton("Ajouter");
         btnModifier = new JButton("Modifier");
         btnSupprimer = new JButton("Supprimer");
         btnFermer = new JButton("Fermer");
 
-        JPanel panelBoutons = new JPanel();   // FlowLayout par defaut : boutons cote a cote
+        JPanel panelBoutons = new JPanel();
         panelBoutons.add(btnAjouter);
         panelBoutons.add(btnModifier);
         panelBoutons.add(btnSupprimer);
@@ -74,10 +67,8 @@ public class FenetreVoitures extends JFrame implements ActionListener {
         setVisible(true);
     }
 
-    // Vide le tableau puis le remplit avec la liste des voitures
-    // public : la fenetre du formulaire l'appelle apres un ajout ou une modification
     public void remplirTableau() {
-        modele.setRowCount(0);   // supprimer toutes les lignes
+        modele.setRowCount(0);
         ArrayList<Voiture> voitures = gestionVoitures.getVoitures();
         for (int i = 0; i < voitures.size(); i++) {
             Voiture v = voitures.get(i);
@@ -86,29 +77,25 @@ public class FenetreVoitures extends JFrame implements ActionListener {
         }
     }
 
-    // Retourne la voiture de la ligne selectionnee (ou null si aucune ligne n'est selectionnee)
     private Voiture getVoitureSelectionnee() {
-        int ligne = tableau.getSelectedRow();   // -1 si rien n'est selectionne
+        int ligne = tableau.getSelectedRow();
         if (ligne == -1) {
             JOptionPane.showMessageDialog(this, "Veuillez sélectionner une voiture dans le tableau.",
                     "Aucune sélection", JOptionPane.WARNING_MESSAGE);
             return null;
         }
-        String matricule = (String) modele.getValueAt(ligne, 0);   // colonne 0 = matricule
+        String matricule = (String) modele.getValueAt(ligne, 0);
         return gestionVoitures.rechercherVoiture(matricule);
     }
 
     public void actionPerformed(ActionEvent e) {
         if (e.getSource() == btnAjouter) {
-            // null = pas de voiture a modifier, donc mode "ajout"
             new FenetreFormulaireVoiture(gestionVoitures, this, null);
-
         } else if (e.getSource() == btnModifier) {
             Voiture v = getVoitureSelectionnee();
             if (v != null) {
                 new FenetreFormulaireVoiture(gestionVoitures, this, v);
             }
-
         } else if (e.getSource() == btnSupprimer) {
             Voiture v = getVoitureSelectionnee();
             if (v != null) {
@@ -120,9 +107,8 @@ public class FenetreVoitures extends JFrame implements ActionListener {
                     remplirTableau();
                 }
             }
-
         } else if (e.getSource() == btnFermer) {
-            dispose();   // fermer cette fenetre
+            dispose();
         }
     }
 }

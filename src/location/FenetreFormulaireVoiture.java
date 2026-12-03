@@ -13,14 +13,10 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 
-// Fenetre formulaire pour AJOUTER ou MODIFIER une voiture
-// - si voiture == null  : mode ajout (champs vides)
-// - si voiture != null  : mode modification (champs pre-remplis, matricule non modifiable)
 public class FenetreFormulaireVoiture extends JFrame implements ActionListener {
-
     private GestionVoitures gestionVoitures;
-    private FenetreVoitures fenetreVoitures;   // pour rafraichir son tableau apres l'enregistrement
-    private Voiture voiture;                   // la voiture a modifier (null en mode ajout)
+    private FenetreVoitures fenetreVoitures;
+    private Voiture voiture;
 
     private JTextField txtMatricule;
     private JTextField txtMarque;
@@ -45,7 +41,6 @@ public class FenetreFormulaireVoiture extends JFrame implements ActionListener {
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
-        // Les champs de saisie
         txtMatricule = new JTextField();
         txtMarque = new JTextField();
         comboCategorie = new JComboBox<String>(Voiture.CATEGORIES);
@@ -55,7 +50,6 @@ public class FenetreFormulaireVoiture extends JFrame implements ActionListener {
         btnEnregistrer = new JButton("Enregistrer");
         btnAnnuler = new JButton("Annuler");
 
-        // Grille de 6 lignes et 2 colonnes : un texte a gauche, un champ a droite
         JPanel panel = new JPanel(new GridLayout(6, 2, 10, 10));
         panel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
         panel.add(new JLabel("Matricule :"));
@@ -72,10 +66,9 @@ public class FenetreFormulaireVoiture extends JFrame implements ActionListener {
         panel.add(btnAnnuler);
         add(panel);
 
-        // Mode modification : on remplit les champs avec les infos de la voiture
         if (voiture != null) {
             txtMatricule.setText(voiture.getMatricule());
-            txtMatricule.setEditable(false);   // la matricule identifie la voiture : on ne la change pas
+            txtMatricule.setEditable(false);
             txtMarque.setText(voiture.getMarque());
             comboCategorie.setSelectedItem(voiture.getCategorie());
             txtPlaces.setText("" + voiture.getNbPlaces());
@@ -96,13 +89,11 @@ public class FenetreFormulaireVoiture extends JFrame implements ActionListener {
         }
     }
 
-    // Verifie les champs puis ajoute ou modifie la voiture
     private void enregistrer() {
-        String matricule = txtMatricule.getText().trim();   // trim() enleve les espaces au debut et a la fin
+        String matricule = txtMatricule.getText().trim();
         String marque = txtMarque.getText().trim();
         String categorie = (String) comboCategorie.getSelectedItem();
 
-        // 1) Champs obligatoires
         if (matricule.isEmpty() || marque.isEmpty()
                 || txtPlaces.getText().trim().isEmpty() || txtPrix.getText().trim().isEmpty()) {
             JOptionPane.showMessageDialog(this, "Veuillez remplir tous les champs.",
@@ -110,7 +101,6 @@ public class FenetreFormulaireVoiture extends JFrame implements ActionListener {
             return;
         }
 
-        // 2) Convertir le texte en nombres (NumberFormatException si ce n'est pas un nombre)
         int nbPlaces;
         double prix;
         try {
@@ -122,14 +112,12 @@ public class FenetreFormulaireVoiture extends JFrame implements ActionListener {
             return;
         }
 
-        // 3) Valeurs positives
         if (nbPlaces <= 0 || prix <= 0) {
             JOptionPane.showMessageDialog(this, "Le nombre de places et le prix doivent être supérieurs à 0.",
                     "Erreur", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
-        // 4) Ajout ou modification
         if (voiture == null) {
             Voiture nouvelle = new Voiture(matricule, marque, categorie, nbPlaces, prix);
             if (!gestionVoitures.ajouterVoiture(nouvelle)) {
@@ -143,7 +131,7 @@ public class FenetreFormulaireVoiture extends JFrame implements ActionListener {
             JOptionPane.showMessageDialog(this, "Voiture modifiée avec succès.");
         }
 
-        fenetreVoitures.remplirTableau();   // mettre a jour le tableau de la fenetre "Gestion des voitures"
-        dispose();                          // fermer le formulaire
+        fenetreVoitures.remplirTableau();
+        dispose();
     }
 }

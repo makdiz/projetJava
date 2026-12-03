@@ -17,31 +17,23 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 
-// Fenetre "Nouvelle reservation" :
-// saisie du client, choix de la categorie puis de la voiture, duree, services,
-// calcul du montant, controles, puis enregistrement de la reservation
 public class FenetreNouvelleReservation extends JFrame implements ActionListener {
-
     private GestionVoitures gestionVoitures;
     private GestionReservations gestionReservations;
 
-    // Client
     private JTextField txtNom;
     private JTextField txtPrenom;
     private JTextField txtTelephone;
 
-    // Voiture et duree
     private JComboBox<String> comboCategorie;
-    private JComboBox<Voiture> comboVoiture;   // contient des objets Voiture (affiches avec toString())
+    private JComboBox<Voiture> comboVoiture;
     private JTextField txtDuree;
 
-    // Services supplementaires (cases a cocher)
     private JCheckBox chkAssurance;
     private JCheckBox chkGps;
     private JCheckBox chkConducteur;
     private JCheckBox chkSiegeBebe;
 
-    // Resultats du calcul
     private JLabel lblMontantBase;
     private JLabel lblCoutServices;
     private JLabel lblTotal;
@@ -49,7 +41,6 @@ public class FenetreNouvelleReservation extends JFrame implements ActionListener
     private JLabel lblMontantReduction;
     private JLabel lblMontantAPayer;
 
-    // Boutons
     private JButton btnCalculer;
     private JButton btnConfirmer;
     private JButton btnAnnuler;
@@ -61,22 +52,20 @@ public class FenetreNouvelleReservation extends JFrame implements ActionListener
         setTitle("Nouvelle réservation");
         setSize(520, 680);
         setLocationRelativeTo(null);
-        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE); // ferme seulement cette fenetre
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLayout(new BorderLayout());
 
-        // ----- Creation des composants -----
         txtNom = new JTextField();
         txtPrenom = new JTextField();
         txtTelephone = new JTextField();
 
-        // Liste des categories : un premier choix vide, puis les 3 categories
         comboCategorie = new JComboBox<String>();
         comboCategorie.addItem("-- Choisir une catégorie --");
         for (int i = 0; i < Voiture.CATEGORIES.length; i++) {
             comboCategorie.addItem(Voiture.CATEGORIES[i]);
         }
 
-        comboVoiture = new JComboBox<Voiture>();   // vide tant qu'aucune categorie n'est choisie
+        comboVoiture = new JComboBox<Voiture>();
         txtDuree = new JTextField();
 
         chkAssurance = new JCheckBox("Assurance (20 DT/jour)");
@@ -96,8 +85,6 @@ public class FenetreNouvelleReservation extends JFrame implements ActionListener
         btnConfirmer = new JButton("Confirmer la réservation");
         btnAnnuler = new JButton("Annuler");
 
-        // ----- Formulaire au centre : grille de 2 colonnes -----
-        // GridLayout(0, 2) : 2 colonnes, autant de lignes que necessaire
         JPanel formulaire = new JPanel(new GridLayout(0, 2, 10, 8));
         formulaire.setBorder(BorderFactory.createEmptyBorder(15, 15, 10, 15));
 
@@ -116,7 +103,7 @@ public class FenetreNouvelleReservation extends JFrame implements ActionListener
         formulaire.add(txtDuree);
 
         formulaire.add(new JLabel("Services supplémentaires :"));
-        formulaire.add(new JLabel(""));   // case vide pour garder 2 colonnes
+        formulaire.add(new JLabel(""));
         formulaire.add(chkAssurance);
         formulaire.add(chkGps);
         formulaire.add(chkConducteur);
@@ -137,15 +124,13 @@ public class FenetreNouvelleReservation extends JFrame implements ActionListener
 
         add(formulaire, BorderLayout.CENTER);
 
-        // ----- Boutons en bas -----
         JPanel panelBoutons = new JPanel();
         panelBoutons.add(btnCalculer);
         panelBoutons.add(btnConfirmer);
         panelBoutons.add(btnAnnuler);
         add(panelBoutons, BorderLayout.SOUTH);
 
-        // ----- Evenements -----
-        comboCategorie.addActionListener(this);   // une liste deroulante declenche aussi un ActionEvent
+        comboCategorie.addActionListener(this);
         btnCalculer.addActionListener(this);
         btnConfirmer.addActionListener(this);
         btnAnnuler.addActionListener(this);
@@ -165,11 +150,10 @@ public class FenetreNouvelleReservation extends JFrame implements ActionListener
         }
     }
 
-    // Quand on choisit une categorie : on affiche seulement les voitures de cette categorie
     private void remplirListeVoitures() {
         comboVoiture.removeAllItems();
         if (comboCategorie.getSelectedIndex() == 0) {
-            return;   // "-- Choisir une categorie --" : pas de voitures
+            return;
         }
         String categorie = (String) comboCategorie.getSelectedItem();
         ArrayList<Voiture> liste = gestionVoitures.getVoituresParCategorie(categorie);
@@ -178,23 +162,18 @@ public class FenetreNouvelleReservation extends JFrame implements ActionListener
         }
     }
 
-    // Verifie toutes les saisies et cree l'objet Reservation
-    // throws SaisieException : si une saisie est incorrecte, on "lance" l'erreur avec un message
     private Reservation creerReservation() throws SaisieException {
         String nom = txtNom.getText().trim();
         String prenom = txtPrenom.getText().trim();
         String telephone = txtTelephone.getText().trim();
 
-        // 1) Informations du client
         if (nom.isEmpty() || prenom.isEmpty() || telephone.isEmpty()) {
             throw new SaisieException("Veuillez saisir le nom, le prénom et le téléphone du client.");
         }
-        // le ; est le separateur du fichier reservations.txt : on l'interdit
         if (nom.contains(";") || prenom.contains(";")) {
             throw new SaisieException("Le nom et le prénom ne doivent pas contenir le caractère ;");
         }
 
-        // 2) Telephone : exactement 8 chiffres
         if (telephone.length() != 8) {
             throw new SaisieException("Le numéro de téléphone doit contenir 8 chiffres.");
         }
@@ -205,7 +184,6 @@ public class FenetreNouvelleReservation extends JFrame implements ActionListener
             }
         }
 
-        // 3) Categorie et voiture
         if (comboCategorie.getSelectedIndex() == 0) {
             throw new SaisieException("Veuillez choisir une catégorie de voiture.");
         }
@@ -214,7 +192,6 @@ public class FenetreNouvelleReservation extends JFrame implements ActionListener
             throw new SaisieException("Veuillez choisir une voiture (aucune voiture dans cette catégorie ?).");
         }
 
-        // 4) Duree : nombre entier strictement positif
         String texteDuree = txtDuree.getText().trim();
         if (texteDuree.isEmpty()) {
             throw new SaisieException("Veuillez saisir la durée de location.");
@@ -229,14 +206,12 @@ public class FenetreNouvelleReservation extends JFrame implements ActionListener
             throw new SaisieException("La durée doit être strictement positive.");
         }
 
-        // Tout est correct : on cree le client et la reservation
         Client client = new Client(nom, prenom, telephone);
         return new Reservation(gestionReservations.getProchainNumero(), client, voiture, duree,
                 chkAssurance.isSelected(), chkGps.isSelected(),
                 chkConducteur.isSelected(), chkSiegeBebe.isSelected());
     }
 
-    // Affiche les montants d'une reservation dans les labels
     private void afficherMontants(Reservation r) {
         lblMontantBase.setText(arrondir(r.calculerMontantBase()) + " DT");
         lblCoutServices.setText(arrondir(r.calculerCoutServices()) + " DT");
@@ -246,23 +221,19 @@ public class FenetreNouvelleReservation extends JFrame implements ActionListener
         lblMontantAPayer.setText(arrondir(r.calculerMontantAPayer()) + " DT");
     }
 
-    // Arrondit a 2 chiffres apres la virgule (ex : 9.750000001 -> 9.75)
     private double arrondir(double x) {
         return Math.round(x * 100) / 100.0;
     }
 
-    // Bouton "Calculer"
     private void calculer() {
         try {
             Reservation r = creerReservation();
             afficherMontants(r);
         } catch (SaisieException ex) {
-            // getMessage() : le message donne lors du throw
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Erreur de saisie", JOptionPane.ERROR_MESSAGE);
         }
     }
 
-    // Bouton "Confirmer"
     private void confirmer() {
         try {
             Reservation r = creerReservation();
@@ -277,7 +248,7 @@ public class FenetreNouvelleReservation extends JFrame implements ActionListener
                     "Confirmation", JOptionPane.YES_NO_OPTION);
 
             if (choix == JOptionPane.YES_OPTION) {
-                gestionReservations.ajouterReservation(r);   // ajout dans la liste + enregistrement dans le fichier
+                gestionReservations.ajouterReservation(r);
                 JOptionPane.showMessageDialog(this, "Réservation N° " + r.getNumero() + " enregistrée avec succès.");
                 dispose();
             }
