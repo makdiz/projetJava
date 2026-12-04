@@ -162,48 +162,61 @@ public class FenetreNouvelleReservation extends JFrame implements ActionListener
         }
     }
 
-    private Reservation creerReservation() throws SaisieException {
+    private void afficherErreur(String message) {
+        JOptionPane.showMessageDialog(this, message, "Erreur de saisie", JOptionPane.ERROR_MESSAGE);
+    }
+
+    private Reservation creerReservation() {
         String nom = txtNom.getText().trim();
         String prenom = txtPrenom.getText().trim();
         String telephone = txtTelephone.getText().trim();
 
         if (nom.isEmpty() || prenom.isEmpty() || telephone.isEmpty()) {
-            throw new SaisieException("Veuillez saisir le nom, le prénom et le téléphone du client.");
+            afficherErreur("Veuillez saisir le nom, le prénom et le téléphone du client.");
+            return null;
         }
         if (nom.contains(";") || prenom.contains(";")) {
-            throw new SaisieException("Le nom et le prénom ne doivent pas contenir le caractère ;");
+            afficherErreur("Le nom et le prénom ne doivent pas contenir le caractère ;");
+            return null;
         }
 
         if (telephone.length() != 8) {
-            throw new SaisieException("Le numéro de téléphone doit contenir 8 chiffres.");
+            afficherErreur("Le numéro de téléphone doit contenir 8 chiffres.");
+            return null;
         }
         for (int i = 0; i < telephone.length(); i++) {
             char c = telephone.charAt(i);
             if (c < '0' || c > '9') {
-                throw new SaisieException("Le numéro de téléphone ne doit contenir que des chiffres.");
+                afficherErreur("Le numéro de téléphone ne doit contenir que des chiffres.");
+                return null;
             }
         }
 
         if (comboCategorie.getSelectedIndex() == 0) {
-            throw new SaisieException("Veuillez choisir une catégorie de voiture.");
+            afficherErreur("Veuillez choisir une catégorie de voiture.");
+            return null;
         }
         Voiture voiture = (Voiture) comboVoiture.getSelectedItem();
         if (voiture == null) {
-            throw new SaisieException("Veuillez choisir une voiture (aucune voiture dans cette catégorie ?).");
+            afficherErreur("Veuillez choisir une voiture (aucune voiture dans cette catégorie ?).");
+            return null;
         }
 
         String texteDuree = txtDuree.getText().trim();
         if (texteDuree.isEmpty()) {
-            throw new SaisieException("Veuillez saisir la durée de location.");
+            afficherErreur("Veuillez saisir la durée de location.");
+            return null;
         }
         int duree;
         try {
             duree = Integer.parseInt(texteDuree);
         } catch (NumberFormatException ex) {
-            throw new SaisieException("La durée doit être un nombre entier (exemple : 6).");
+            afficherErreur("La durée doit être un nombre entier (exemple : 6).");
+            return null;
         }
         if (duree <= 0) {
-            throw new SaisieException("La durée doit être strictement positive.");
+            afficherErreur("La durée doit être strictement positive.");
+            return null;
         }
 
         Client client = new Client(nom, prenom, telephone);
@@ -226,34 +239,31 @@ public class FenetreNouvelleReservation extends JFrame implements ActionListener
     }
 
     private void calculer() {
-        try {
-            Reservation r = creerReservation();
+        Reservation r = creerReservation();
+        if (r != null) {
             afficherMontants(r);
-        } catch (SaisieException ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Erreur de saisie", JOptionPane.ERROR_MESSAGE);
         }
     }
 
     private void confirmer() {
-        try {
-            Reservation r = creerReservation();
-            afficherMontants(r);
+        Reservation r = creerReservation();
+        if (r == null) {
+            return;
+        }
+        afficherMontants(r);
 
-            int choix = JOptionPane.showConfirmDialog(this,
-                    "Confirmer la réservation N° " + r.getNumero() + " ?\n"
-                    + "Client : " + r.getClient().getNom() + " " + r.getClient().getPrenom() + "\n"
-                    + "Voiture : " + r.getVoiture().getMarque() + "\n"
-                    + "Durée : " + r.getDuree() + " jour(s)\n"
-                    + "Montant à payer : " + arrondir(r.calculerMontantAPayer()) + " DT",
-                    "Confirmation", JOptionPane.YES_NO_OPTION);
+        int choix = JOptionPane.showConfirmDialog(this,
+                "Confirmer la réservation N° " + r.getNumero() + " ?\n"
+                + "Client : " + r.getClient().getNom() + " " + r.getClient().getPrenom() + "\n"
+                + "Voiture : " + r.getVoiture().getMarque() + "\n"
+                + "Durée : " + r.getDuree() + " jour(s)\n"
+                + "Montant à payer : " + arrondir(r.calculerMontantAPayer()) + " DT",
+                "Confirmation", JOptionPane.YES_NO_OPTION);
 
-            if (choix == JOptionPane.YES_OPTION) {
-                gestionReservations.ajouterReservation(r);
-                JOptionPane.showMessageDialog(this, "Réservation N° " + r.getNumero() + " enregistrée avec succès.");
-                dispose();
-            }
-        } catch (SaisieException ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Erreur de saisie", JOptionPane.ERROR_MESSAGE);
+        if (choix == JOptionPane.YES_OPTION) {
+            gestionReservations.ajouterReservation(r);
+            JOptionPane.showMessageDialog(this, "Réservation N° " + r.getNumero() + " enregistrée avec succès.");
+            dispose();
         }
     }
 }
